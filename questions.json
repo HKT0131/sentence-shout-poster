@@ -1,6 +1,6 @@
 {
  "generation": 1,
- "note": "questions: 出題リスト（gen が 2 以上は言い間違いから生成）。traces: みんなの言い間違いの記録。背景に重ねて描かれる。",
+ "note": "questions: 出題リスト（gen が 2 以上は言い間違いから生成）。traces: みんなの言い間違いの記録。背景に重ねて描かれる。 sample:true はテスト用の記録（消すときはこれだけ削除）。",
  "questions": [
   {
    "ja": "駅はどこですか？",
@@ -75,5 +75,542 @@
    "gen": 1
   }
  ],
- "traces": []
+ "traces": [
+  {
+   "ja": "ゆっくり話してもらえますか？",
+   "en": "Could you speak more slowly?",
+   "said": "could you speak more",
+   "missed": [
+    "slowly"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T01:44:00Z",
+   "sample": true
+  },
+  {
+   "ja": "もう一度言ってもらえますか？",
+   "en": "Could you say that again?",
+   "said": "could you say that",
+   "missed": [
+    "again"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T00:15:00Z",
+   "sample": true
+  },
+  {
+   "ja": "空港までどうやって行けばいいですか？",
+   "en": "How do I get to the airport?",
+   "said": "how do i get to the air",
+   "missed": [
+    "airport"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T01:45:00Z",
+   "sample": true
+  },
+  {
+   "ja": "空港までどうやって行けばいいですか？",
+   "en": "How do I get to the airport?",
+   "said": "how do i get to the air",
+   "missed": [
+    "airport"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T09:13:00Z",
+   "sample": true
+  },
+  {
+   "ja": "財布をなくしました。",
+   "en": "I lost my wallet.",
+   "said": "i lost my water",
+   "missed": [
+    "wallet"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T00:45:00Z",
+   "sample": true
+  },
+  {
+   "ja": "会議を明日に変更できますか？",
+   "en": "Can we move the meeting to tomorrow?",
+   "said": "can we move the eating tomato",
+   "missed": [
+    "tomorrow",
+    "meeting"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T01:46:00Z",
+   "sample": true
+  },
+  {
+   "ja": "遅れてすみません。",
+   "en": "Sorry I'm late.",
+   "said": "sorry late",
+   "missed": [
+    "I'm"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T05:16:00Z",
+   "sample": true
+  },
+  {
+   "ja": "面接は何時に始まりますか？",
+   "en": "What time does the interview start?",
+   "said": "what time does the inner view",
+   "missed": [
+    "interview"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T07:53:00Z",
+   "sample": true
+  },
+  {
+   "ja": "面接は何時に始まりますか？",
+   "en": "What time does the interview start?",
+   "said": "what time does the",
+   "missed": [
+    "start",
+    "interview"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T05:29:00Z",
+   "sample": true
+  },
+  {
+   "ja": "これを試着してもいいですか？",
+   "en": "Can I try this on?",
+   "said": "can i",
+   "missed": [
+    "try"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T09:29:00Z",
+   "sample": true
+  },
+  {
+   "ja": "面接は何時に始まりますか？",
+   "en": "What time does the interview start?",
+   "said": "what time does the",
+   "missed": [
+    "start",
+    "interview"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T09:14:00Z",
+   "sample": true
+  },
+  {
+   "ja": "もう一度言ってもらえますか？",
+   "en": "Could you say that again?",
+   "said": "could you say that a gang",
+   "missed": [
+    "again"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T02:41:00Z",
+   "sample": true
+  },
+  {
+   "ja": "空港までどうやって行けばいいですか？",
+   "en": "How do I get to the airport?",
+   "said": "how do i get to",
+   "missed": [
+    "airport"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T05:54:00Z",
+   "sample": true
+  },
+  {
+   "ja": "ゆっくり話してもらえますか？",
+   "en": "Could you speak more slowly?",
+   "said": "could you speak more",
+   "missed": [
+    "slowly"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T01:27:00Z",
+   "sample": true
+  },
+  {
+   "ja": "レシートをもらえますか？",
+   "en": "Could I get a receipt?",
+   "said": "could i get a",
+   "missed": [
+    "receipt"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T09:53:00Z",
+   "sample": true
+  },
+  {
+   "ja": "レシートをもらえますか？",
+   "en": "Could I get a receipt?",
+   "said": "could i get a",
+   "missed": [
+    "receipt"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T00:39:00Z",
+   "sample": true
+  },
+  {
+   "ja": "ゆっくり話してもらえますか？",
+   "en": "Could you speak more slowly?",
+   "said": "could you speak more slow lee",
+   "missed": [
+    "slowly"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T00:23:00Z",
+   "sample": true
+  },
+  {
+   "ja": "遅れてすみません。",
+   "en": "Sorry I'm late.",
+   "said": "sorry i late",
+   "missed": [
+    "I'm"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T06:41:00Z",
+   "sample": true
+  },
+  {
+   "ja": "もう一度言ってもらえますか？",
+   "en": "Could you say that again?",
+   "said": "could you say that a gang",
+   "missed": [
+    "again"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T08:27:00Z",
+   "sample": true
+  },
+  {
+   "ja": "会議を明日に変更できますか？",
+   "en": "Can we move the meeting to tomorrow?",
+   "said": "can we move the meeting to",
+   "missed": [
+    "tomorrow",
+    "meeting"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T06:24:00Z",
+   "sample": true
+  },
+  {
+   "ja": "会議を明日に変更できますか？",
+   "en": "Can we move the meeting to tomorrow?",
+   "said": "can we move the making",
+   "missed": [
+    "meeting"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T03:52:00Z",
+   "sample": true
+  },
+  {
+   "ja": "これを試着してもいいですか？",
+   "en": "Can I try this on?",
+   "said": "can i",
+   "missed": [
+    "on"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T04:28:00Z",
+   "sample": true
+  },
+  {
+   "ja": "駅はどこですか？",
+   "en": "Where is the station?",
+   "said": "where is the stage",
+   "missed": [
+    "station"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T09:46:00Z",
+   "sample": true
+  },
+  {
+   "ja": "ゆっくり話してもらえますか？",
+   "en": "Could you speak more slowly?",
+   "said": "could you speak more slow lee",
+   "missed": [
+    "slowly"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T08:35:00Z",
+   "sample": true
+  },
+  {
+   "ja": "空港までどうやって行けばいいですか？",
+   "en": "How do I get to the airport?",
+   "said": "how do i get to the air",
+   "missed": [
+    "airport"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T07:50:00Z",
+   "sample": true
+  },
+  {
+   "ja": "空港までどうやって行けばいいですか？",
+   "en": "How do I get to the airport?",
+   "said": "how do i get to the air",
+   "missed": [
+    "airport"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T03:38:00Z",
+   "sample": true
+  },
+  {
+   "ja": "会議を明日に変更できますか？",
+   "en": "Can we move the meeting to tomorrow?",
+   "said": "can we move the eating tomato",
+   "missed": [
+    "tomorrow"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T00:16:00Z",
+   "sample": true
+  },
+  {
+   "ja": "駅はどこですか？",
+   "en": "Where is the station?",
+   "said": "where is the stage",
+   "missed": [
+    "station"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T09:11:00Z",
+   "sample": true
+  },
+  {
+   "ja": "もう一度言ってもらえますか？",
+   "en": "Could you say that again?",
+   "said": "could you say that",
+   "missed": [
+    "again"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T04:32:00Z",
+   "sample": true
+  },
+  {
+   "ja": "財布をなくしました。",
+   "en": "I lost my wallet.",
+   "said": "i lost my water",
+   "missed": [
+    "wallet"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T01:41:00Z",
+   "sample": true
+  },
+  {
+   "ja": "レシートをもらえますか？",
+   "en": "Could I get a receipt?",
+   "said": "could i get a",
+   "missed": [
+    "receipt"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T01:19:00Z",
+   "sample": true
+  },
+  {
+   "ja": "もう一度言ってもらえますか？",
+   "en": "Could you say that again?",
+   "said": "could you say that a gang",
+   "missed": [
+    "again"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T02:43:00Z",
+   "sample": true
+  },
+  {
+   "ja": "駅はどこですか？",
+   "en": "Where is the station?",
+   "said": "where is the stay shun",
+   "missed": [
+    "station"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T08:11:00Z",
+   "sample": true
+  },
+  {
+   "ja": "面接は何時に始まりますか？",
+   "en": "What time does the interview start?",
+   "said": "what time does the",
+   "missed": [
+    "interview",
+    "start"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T02:32:00Z",
+   "sample": true
+  },
+  {
+   "ja": "これを試着してもいいですか？",
+   "en": "Can I try this on?",
+   "said": "can i",
+   "missed": [
+    "try",
+    "on"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T06:57:00Z",
+   "sample": true
+  },
+  {
+   "ja": "これを試着してもいいですか？",
+   "en": "Can I try this on?",
+   "said": "can i dry this",
+   "missed": [
+    "on"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T00:11:00Z",
+   "sample": true
+  },
+  {
+   "ja": "遅れてすみません。",
+   "en": "Sorry I'm late.",
+   "said": "sorry late",
+   "missed": [
+    "I'm"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T09:32:00Z",
+   "sample": true
+  },
+  {
+   "ja": "レシートをもらえますか？",
+   "en": "Could I get a receipt?",
+   "said": "could i get a recipe",
+   "missed": [
+    "receipt"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T03:16:00Z",
+   "sample": true
+  },
+  {
+   "ja": "これを試着してもいいですか？",
+   "en": "Can I try this on?",
+   "said": "can i",
+   "missed": [
+    "try",
+    "on"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T07:49:00Z",
+   "sample": true
+  },
+  {
+   "ja": "財布をなくしました。",
+   "en": "I lost my wallet.",
+   "said": "i lost my world",
+   "missed": [
+    "wallet"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T01:52:00Z",
+   "sample": true
+  },
+  {
+   "ja": "もう一度言ってもらえますか？",
+   "en": "Could you say that again?",
+   "said": "could you say that a gang",
+   "missed": [
+    "again"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T02:37:00Z",
+   "sample": true
+  },
+  {
+   "ja": "今夜は空いていますか？",
+   "en": "Are you free tonight?",
+   "said": "are you free",
+   "missed": [
+    "tonight"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T07:35:00Z",
+   "sample": true
+  },
+  {
+   "ja": "資料をメールで送ります。",
+   "en": "I'll send you the file by email.",
+   "said": "ill send you the fire",
+   "missed": [
+    "file"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T02:11:00Z",
+   "sample": true
+  },
+  {
+   "ja": "会議を明日に変更できますか？",
+   "en": "Can we move the meeting to tomorrow?",
+   "said": "can we move the eating tomato",
+   "missed": [
+    "meeting",
+    "tomorrow"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T05:19:00Z",
+   "sample": true
+  },
+  {
+   "ja": "面接は何時に始まりますか？",
+   "en": "What time does the interview start?",
+   "said": "what time does the inner view",
+   "missed": [
+    "interview"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T01:43:00Z",
+   "sample": true
+  },
+  {
+   "ja": "資料をメールで送ります。",
+   "en": "I'll send you the file by email.",
+   "said": "ill send you the fire",
+   "missed": [
+    "email"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T03:11:00Z",
+   "sample": true
+  },
+  {
+   "ja": "遅れてすみません。",
+   "en": "Sorry I'm late.",
+   "said": "sorry late",
+   "missed": [
+    "I'm"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T09:30:00Z",
+   "sample": true
+  },
+  {
+   "ja": "遅れてすみません。",
+   "en": "Sorry I'm late.",
+   "said": "sorry late",
+   "missed": [
+    "I'm"
+   ],
+   "gen": 1,
+   "at": "2026-12-15T05:39:00Z",
+   "sample": true
+  }
+ ]
 }

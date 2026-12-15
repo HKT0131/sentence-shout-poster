@@ -165,10 +165,8 @@ body{
     <div class="btns">
       <button class="btn" id="againVoice">声でもう一度</button>
       <button class="btn alt" id="againKey">キーボードでもう一度</button>
-      <button class="btn ghosty" id="copyLog">言い間違いの記録をコピー</button>
       <button class="btn ghosty" id="toTitle">タイトルへ</button>
     </div>
-    <p class="note" id="copyNote">記録をClaudeに渡すと、言い間違いから新しい問題が作られます。</p>
   </section>
 </main>
 <input id="kbd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="英語で入力">
@@ -575,7 +573,6 @@ function gameOver(){
   $("overScore").textContent = pad6(score);
   $("overRecord").hidden = !record;
   renderWeak($("overWeak"), gameMisses, "今回言えなかった単語");
-  $("copyNote").textContent = "記録をClaudeに渡すと、言い間違いから新しい問題が作られます。";
   $("over").hidden = false;
   $("againVoice").disabled = !SR;
   drawHud();
@@ -636,17 +633,6 @@ $("startKey").addEventListener("click", () => startGame("key"));
 $("againVoice").addEventListener("click", () => startGame("voice"));
 $("againKey").addEventListener("click", () => startGame("key"));
 $("toTitle").addEventListener("click", showTitle);
-$("copyLog").addEventListener("click", () => {
-  const payload = JSON.stringify({app:"sentence-shout-arcade", generation:GENERATION, plays:store.plays, mistakes:store.log}, null, 1);
-  const done = () => { $("copyNote").textContent = "コピーしました（" + store.log.length + "件）。Claudeに貼り付けてください。"; };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(payload).then(done, () => fallbackCopy(payload, done));
-  else fallbackCopy(payload, done);
-});
-function fallbackCopy(text, done){
-  const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
-  try { document.execCommand("copy"); done(); } catch (e) { $("copyNote").textContent = "コピーできませんでした。"; }
-  ta.remove();
-}
 $("kbd").addEventListener("input", e => { if (mode === "key") apply(e.target.value); });
 screen.addEventListener("click", () => { if (screenMode === "play" && mode === "key") $("kbd").focus({preventScroll:true}); });
 $("mute").addEventListener("click", () => { muted = !muted; $("mute").setAttribute("aria-pressed", String(muted)); $("mute").setAttribute("aria-label", muted ? "効果音を出す" : "効果音を消す"); });

@@ -37,7 +37,7 @@ body{
   font-family:var(--f-ja);
 }
 .screen{
-  position:relative;container-type:inline-size;overflow:hidden;
+  position:relative;container-type:inline-size;overflow:hidden;isolation:isolate;
   width:min(100%, calc((100vh - 32px) * .75), 600px);aspect-ratio:3/4;max-width:100%;
   background:radial-gradient(ellipse at 50% 45%, #1C1846 0%, var(--screen) 65%);
   border:4px solid #2A2560;border-radius:18px;
@@ -50,6 +50,8 @@ body{
   background:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px),
              radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.55) 100%);
 }
+/* everyone's mistakes, layered behind the game */
+.traces{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1}
 /* HUD */
 .hud{font-family:var(--f-hud);font-size:2.6cqw;display:grid;gap:2.2cqw}
 .hud .row{display:flex;align-items:center;gap:2cqw}
@@ -94,7 +96,7 @@ body{
 .verdict.miss{color:var(--hot);text-shadow:0 0 4cqw rgba(255,79,94,.8),.8cqw .8cqw 0 #000}
 .flash{position:absolute;inset:0;background:var(--white);opacity:0;pointer-events:none;z-index:25}
 /* overlays */
-.overlay{position:absolute;inset:0;z-index:28;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.4cqw;text-align:center;padding:6cqw;background:rgba(10,8,26,.82)}
+.overlay{position:absolute;inset:0;z-index:28;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.4cqw;text-align:center;padding:6cqw;background:rgba(10,8,26,.55)}
 .logo{font-family:var(--f-big);font-size:11.5cqw;line-height:.95;margin:0;color:var(--white);text-shadow:.9cqw .9cqw 0 var(--hot)}
 .logo span{display:block;color:var(--yellow);font-size:17cqw;text-shadow:.9cqw .9cqw 0 var(--hot),0 0 5cqw rgba(255,212,59,.5)}
 .sub{font-size:4cqw;margin:0}
@@ -121,6 +123,7 @@ body{
 </head>
 <body>
 <main class="screen" id="screen" aria-label="センテンスシャウト アーケード">
+  <canvas class="traces" id="traces" aria-hidden="true"></canvas>
   <div class="hud">
     <div class="row"><span class="lbl">SCORE</span><span class="num" id="score">000000</span><span class="lbl hi">HI</span><span class="num" id="hi">000000</span></div>
     <div class="row"><span class="lv" id="lv">LV.1</span><span class="lives" id="lives" aria-label="ライフ"></span><span class="combo" id="combo"></span><button class="mute" id="mute" aria-pressed="false" aria-label="効果音を消す">SND</button></div>
@@ -132,7 +135,7 @@ body{
     <div class="heard" id="heard" aria-live="polite"><b>HEARD</b>-</div>
     <div class="timer" id="timer"><div class="bar" id="bar"></div><span class="secs" id="secs">5.0</span></div>
   </div>
-  <div class="status"><span class="mic" id="mic"><i></i><span id="micText">MIC OFF</span></span><span id="modeText">ESC: QUIT</span></div>
+  <div class="status"><span class="mic" id="mic"><i></i><span id="micText">MIC OFF</span></span><span id="traceCount">TRACES 0</span><span id="modeText">ESC: QUIT</span></div>
 
   <div class="verdict" id="verdict" role="status"></div>
   <div class="flash" id="flash"></div>
@@ -150,6 +153,7 @@ body{
       <button class="btn alt" id="startKey">キーボードでスタート</button>
     </div>
     <div id="titleWeak"></div>
+    <p class="note" id="titleTraces"></p>
     <p class="note">元になったアプリ：<a class="link" href="https://apps.apple.com/ca/app/%E3%82%BB%E3%83%B3%E3%83%86%E3%83%B3%E3%82%B9%E3%82%B7%E3%83%A3%E3%82%A6%E3%83%88/id6809872468" target="_blank" rel="noopener">センテンスシャウト（App Store）</a></p>
   </section>
 
@@ -178,9 +182,11 @@ let QUESTIONS = [
   {ja:"これを試着してもいいですか？", en:"Can I try this on?", scene:"TRAVEL", gen:1},
   {ja:"遅れてすみません。", en:"Sorry I'm late.", scene:"DAILY", gen:1},
 ];
-let GENERATION = 1;
+let GENERATION = 1, SHARED = [];
 fetch("questions.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(d => {
   if (d && Array.isArray(d.questions) && d.questions.length){ QUESTIONS = d.questions; GENERATION = d.generation || 1; }
+  if (d && Array.isArray(d.traces)) SHARED = d.traces;
+  drawTraces();
 }).catch(() => {});
 
 /* ---------- storage ---------- */
@@ -412,7 +418,7 @@ function timeUp(){
 function finish(kind){
   if (round !== "run" && round !== "judging") return;
   const id = roundId;
-  const left = Math.max(0, 1 - (performance.now() - t0) / limit);
+  const left = Math.min(1, Math.max(0, 1 - (performance.now() - t0) / limit));
   round = "idle";
   setTimer(kind === "good" ? left : 0);
   $("timer").classList.remove("late");
@@ -461,6 +467,7 @@ function recordMiss(said){
   const entry = {ja:q.ja, en:q.en, said:said === "..." || said === "-" ? "" : said, missed, gen:q.gen || 1, at:new Date().toISOString()};
   store.log.push(entry); if (store.log.length > 300) store.log = store.log.slice(-300);
   gameMisses.push(entry); save();
+  drawTraces(entry);
 }
 function dropRest(){
   letters.forEach(L => { if (L.mode !== "lock"){ L.mode = "fall"; L.vy = -2 - Math.random() * 4; L.vx = (Math.random() - .5) * 4; L.vr = (Math.random() - .5) * 14; } });
@@ -479,6 +486,52 @@ function pop(text, color, size, dy = 0){
     {transform:`translate(-50%, calc(-50% + ${y})) scale(1)`, opacity:1, offset:.7},
     {transform:`translate(-50%, calc(-50% + ${y} - 8cqw)) scale(1)`, opacity:0}
   ], {duration:900, easing:"ease-out"}).onfinish = () => el.remove();
+}
+
+/* ---------- traces: every recorded mistake is drawn on top of the last ---------- */
+function hash(str){ let h = 2166136261; for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed){ return () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function drawTraces(fresh){
+  const c = $("traces"), ctx = c.getContext("2d");
+  const W = screen.clientWidth, H = screen.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  if (!W || !H) return;
+  c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  const entries = SHARED.concat(store.log);
+  const freq = {};
+  entries.forEach(e => (e.missed || []).forEach(w => { const k = w.toLowerCase(); freq[k] = (freq[k] || 0) + 1; }));
+  ctx.globalCompositeOperation = "lighter";
+  ctx.textBaseline = "middle";
+  entries.forEach((e, i) => {
+    const isFresh = fresh && e === fresh;
+    const r = rng(hash((e.en || "") + (e.at || "") + i));
+    // what was actually said: thin cyan lines
+    if (e.said){
+      ctx.save();
+      ctx.translate(r() * W * .9, r() * H); ctx.rotate((r() - .5) * .35);
+      ctx.font = `${W * .024}px "Press Start 2P", monospace`;
+      ctx.fillStyle = `rgba(63,224,255,${isFresh ? .6 : .2})`;
+      ctx.fillText(e.said.toUpperCase().slice(0, 40), 0, 0);
+      ctx.restore();
+    }
+    // the words that would not come out: big red ghosts, bigger the more people miss them
+    (e.missed || []).forEach(w => {
+      if (!w) return;
+      const n = freq[w.toLowerCase()] || 1;
+      ctx.save();
+      ctx.translate(r() * W * .85, r() * H); ctx.rotate((r() - .5) * .6);
+      ctx.font = `${W * (.05 + Math.min(n, 8) * .012)}px Bungee, Impact, sans-serif`;
+      ctx.fillStyle = `rgba(255,79,94,${isFresh ? .7 : .15})`;
+      ctx.fillText(w.toUpperCase(), 0, 0);
+      ctx.restore();
+    });
+  });
+  ctx.globalCompositeOperation = "source-over";
+  $("traceCount").textContent = "TRACES " + entries.length.toLocaleString();
+  $("titleTraces").textContent = entries.length
+    ? "背景には、これまでの言い間違い " + entries.length.toLocaleString() + " 件が重なっています。"
+    : "言い間違えるたびに、その痕跡が背景に重なっていきます。";
+  if (fresh && !REDUCE){ c.animate([{filter:"brightness(2.2)"}, {filter:"brightness(1)"}], {duration:900, easing:"ease-out"}); setTimeout(() => drawTraces(), 1600); }
 }
 
 /* ---------- demo (attract mode behind the title) ---------- */
@@ -606,11 +659,12 @@ addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimati
   layout();
   const W = field.clientWidth, H = field.clientHeight;
   letters.forEach(L => { if (L.mode === "float"){ L.sx = Math.min(L.sx, W - fs * .8); L.sy = Math.min(L.sy, H - fs); } });
+  drawTraces();
 }); });
 
 drawHud();
 requestAnimationFrame(tick);
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { layout(); if (round !== "run") scatter(true); });
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { layout(); if (round !== "run") scatter(true); drawTraces(); });
 showTitle();
 </script>
 </body>

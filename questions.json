@@ -1,0 +1,18 @@
+{
+  "generation": 1,
+  "note": "言い間違いの記録から Claude が作った問題を、ここに書き足していく。gen が 2 以上の問題は「言い間違いから生成」として表示される。",
+  "questions": [
+    {"ja": "駅はどこですか？",               "en": "Where is the station?",                "scene": "TRAVEL",   "gen": 1},
+    {"ja": "もう一度言ってもらえますか？",    "en": "Could you say that again?",            "scene": "DAILY",    "gen": 1},
+    {"ja": "会議を明日に変更できますか？",    "en": "Can we move the meeting to tomorrow?", "scene": "BUSINESS", "gen": 1},
+    {"ja": "これを試着してもいいですか？",    "en": "Can I try this on?",                   "scene": "TRAVEL",   "gen": 1},
+    {"ja": "遅れてすみません。",             "en": "Sorry I'm late.",                      "scene": "DAILY",    "gen": 1},
+    {"ja": "ゆっくり話してもらえますか？",    "en": "Could you speak more slowly?",         "scene": "DAILY",    "gen": 1},
+    {"ja": "空港までどうやって行けばいいですか？", "en": "How do I get to the airport?",     "scene": "TRAVEL",   "gen": 1},
+    {"ja": "レシートをもらえますか？",        "en": "Could I get a receipt?",               "scene": "DAILY",    "gen": 1},
+    {"ja": "面接は何時に始まりますか？",      "en": "What time does the interview start?",  "scene": "BUSINESS", "gen": 1},
+    {"ja": "財布をなくしました。",           "en": "I lost my wallet.",                    "scene": "TRAVEL",   "gen": 1},
+    {"ja": "今夜は空いていますか？",          "en": "Are you free tonight?",                "scene": "DAILY",    "gen": 1},
+    {"ja": "資料をメールで送ります。",        "en": "I'll send you the file by email.",     "scene": "BUSINESS", "gen": 1}
+  ]
+}

@@ -3,158 +3,198 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="日本語のお題を英語で声に出すと、散らばった文字が集まって英文になる。センテンスシャウトの動くポスター。">
-<meta property="og:title" content="SHOUT IT. — センテンスシャウト">
-<meta property="og:description" content="日本語を見て、5秒で英語を声に出せ。">
-<title>SHOUT IT. — センテンスシャウト</title>
+<meta name="description" content="日本語のお題を5秒以内に英語で叫べ。言い間違いから新しい問題が生まれる、センテンスシャウトのアーケードゲーム。">
+<meta property="og:title" content="SENTENCE SHOUT ARCADE">
+<meta property="og:description" content="日本語を見て、英語で叫べ。">
+<title>SENTENCE SHOUT ARCADE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=DM+Mono:wght@400;500&family=Dela+Gothic+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=DotGothic16&family=Press+Start+2P&display=swap">
 <style>
-/* Layout: one portrait poster on ISO A-series proportions (1:1.414), hung on a dark wall, controls beneath it */
+/* Layout: a single 3:4 arcade screen centred on a dark cabinet; HUD on top, prompt + letter field in the middle, timer at the bottom; title / game-over overlays sit on the same screen */
 :root{
-  --wall:#0A0D24;
-  --ground:#FFD43B;
-  --ink:#121212;
-  --hot:#E5391F;
-  --paper:#F4F2EC;
-  --signal:#FFD23A;
-  --miss:#FF7A66;
-  --f-ja:"Dela Gothic One","Hiragino Sans","Yu Gothic",sans-serif;
-  --f-en:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
-  --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+  --void:#06050D;
+  --screen:#110E28;
+  --yellow:#FFD43B;
+  --hot:#FF4F5E;
+  --cyan:#3FE0FF;
+  --white:#F4F2EC;
+  --dim:#5E5A8C;
+  --f-hud:"Press Start 2P",ui-monospace,Menlo,monospace;
+  --f-ja:"DotGothic16","Hiragino Sans","Yu Gothic",sans-serif;
+  --f-big:"Bungee","Arial Black",Impact,sans-serif;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{
-  background:var(--wall);color:var(--paper);font-family:var(--f-en);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-  box-sizing:border-box;min-height:100%;
-  padding-block:20px;
-  padding-left:max(16px,env(safe-area-inset-left,0px));
-  padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:radial-gradient(ellipse at 50% 30%, #1A1540 0%, var(--void) 70%);color:var(--white);
+  display:flex;align-items:center;justify-content:center;min-height:100%;
+  padding-block:16px;
+  padding-left:max(12px,env(safe-area-inset-left,0px));
+  padding-right:max(12px,env(safe-area-inset-right,0px));
+  font-family:var(--f-ja);
 }
-.poster{
-  position:relative;container-type:inline-size;
-  width:min(100%, calc((100vh - 150px) / 1.414), 620px);
-  min-width:min(100%, 300px);
-  aspect-ratio:1/1.414;max-width:100%;
-  background:var(--ground);color:var(--ink);
+.screen{
+  position:relative;container-type:inline-size;overflow:hidden;
+  width:min(100%, calc((100vh - 32px) * .75), 600px);aspect-ratio:3/4;max-width:100%;
+  background:radial-gradient(ellipse at 50% 45%, #1C1846 0%, var(--screen) 65%);
+  border:4px solid #2A2560;border-radius:18px;
+  box-shadow:0 0 0 10px #0D0B1E, 0 0 60px -10px rgba(63,224,255,.35), 0 40px 80px -30px #000;
   display:grid;grid-template-rows:auto auto auto 1fr auto auto;
-  padding:5.5cqw 6cqw 5cqw;box-sizing:border-box;overflow:hidden;
-  box-shadow:0 30px 80px -30px #000;
+  padding:4.5cqw 5cqw 4cqw;
 }
-.poster::after{ /* faint print grain */
-  content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:multiply;
-  background-image:radial-gradient(var(--ink) .6px, transparent .7px);background-size:3px 3px;
+.screen::after{ /* scanlines + vignette */
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:30;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px),
+             radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.55) 100%);
 }
-.top{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-mono);font-size:2.5cqw;letter-spacing:.14em;text-transform:uppercase;border-bottom:.35cqw solid var(--ink);padding-bottom:2cqw}
-.top b{font-weight:500}
-.lead{font-family:var(--f-mono);font-size:2.5cqw;letter-spacing:.06em;margin-top:4cqw;display:flex;justify-content:space-between;gap:2cqw}
-.lead span:last-child{color:var(--hot)}
-.prompt{font-family:var(--f-ja);font-weight:400;font-size:9.2cqw;line-height:1.18;margin:2.5cqw 0 0;text-wrap:balance;letter-spacing:-.01em}
-.field{position:relative;margin-top:3cqw}
-.ghost{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;gap:0 .26em;visibility:hidden;font-family:var(--f-en);font-weight:800;line-height:1;letter-spacing:-.035em;font-variation-settings:"opsz" 96}
+/* HUD */
+.hud{font-family:var(--f-hud);font-size:2.6cqw;display:grid;gap:2.2cqw}
+.hud .row{display:flex;align-items:center;gap:2cqw}
+.lbl{color:var(--hot)}
+.num{color:var(--white);font-variant-numeric:tabular-nums;letter-spacing:.05em}
+.hi{margin-left:auto}
+.lv{color:var(--cyan)}
+.lives{display:flex;gap:1.2cqw}
+.lives svg{width:3.6cqw;height:3.6cqw;display:block}
+.combo{margin-left:auto;color:var(--yellow);text-shadow:0 0 2cqw rgba(255,212,59,.7)}
+.combo.big{animation:pulse .5s steps(2) infinite}
+.mute{font-family:var(--f-hud);font-size:2.2cqw;background:none;border:.4cqw solid var(--dim);color:var(--dim);padding:.8cqw 1.2cqw;cursor:pointer}
+.mute[aria-pressed="true"]{color:var(--hot);border-color:var(--hot)}
+.tag{margin-top:4.5cqw;font-family:var(--f-hud);font-size:2.2cqw;color:var(--cyan);display:flex;gap:2cqw;align-items:center;min-height:4cqw}
+.tag.gen{color:var(--void);background:var(--hot);padding:1.2cqw 2cqw;align-self:start;justify-self:start;animation:pulse 1s steps(2) infinite}
+.tag.gen small{font-family:var(--f-ja);font-size:2.6cqw}
+.prompt{font-family:var(--f-ja);font-weight:400;font-size:7.6cqw;line-height:1.25;margin:2cqw 0 0;text-wrap:balance;text-shadow:0 0 3cqw rgba(244,242,236,.25)}
+.field{position:relative;margin-top:2cqw}
+.ghost{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;gap:0 .3em;visibility:hidden;font-family:var(--f-big);line-height:1.05}
 .gw{white-space:nowrap;display:inline-block}
-.ch{
-  position:absolute;left:0;top:0;font-family:var(--f-en);font-size:var(--fs,40px);line-height:1;letter-spacing:-.035em;
-  font-weight:300;font-variation-settings:"opsz" 96;opacity:.28;will-change:transform;
-  transition:font-weight .25s ease, opacity .25s ease, color .3s ease;
-  user-select:none;
-}
-.ch.on{font-weight:800;opacity:1}
-.ch.answer{font-weight:800;opacity:.9;color:var(--hot)}
-.heard{font-family:var(--f-mono);font-size:2.4cqw;letter-spacing:.04em;min-height:1.4em;margin-top:2cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
-.heard i{font-style:normal;color:var(--hot);margin-right:1.2cqw}
-.timer{position:relative;margin-top:1.5cqw;height:7cqw;border:.35cqw solid var(--ink);display:flex;align-items:center}
-.bar{position:absolute;inset:0;right:auto;width:100%;background:var(--ink);transform-origin:left;}
+.ch{position:absolute;left:0;top:0;font-family:var(--f-big);font-size:var(--fs,40px);line-height:1.05;color:var(--dim);opacity:.55;will-change:transform;user-select:none;transition:color .15s, opacity .15s, text-shadow .15s}
+.ch.on{color:var(--yellow);opacity:1;text-shadow:0 0 .25em rgba(255,212,59,.8), 0 .06em 0 #B8860B}
+.ch.answer{color:var(--hot);opacity:.9;text-shadow:0 0 .25em rgba(255,79,94,.6)}
+.heard{font-family:var(--f-hud);font-size:2cqw;color:var(--dim);min-height:1.6em;margin-top:2cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.6}
+.heard b{color:var(--cyan);font-weight:400;margin-right:1.5cqw}
+.timer{position:relative;margin-top:1.5cqw;height:6cqw;border:.5cqw solid var(--white);padding:.6cqw}
+.bar{height:100%;width:100%;background:var(--cyan);transform-origin:left;
+  -webkit-mask:repeating-linear-gradient(90deg,#000 0 3.2cqw,transparent 3.2cqw 4cqw);mask:repeating-linear-gradient(90deg,#000 0 3.2cqw,transparent 3.2cqw 4cqw)}
 .timer.late .bar{background:var(--hot)}
-.secs{position:relative;font-family:var(--f-mono);font-weight:500;font-size:3.6cqw;margin-left:2.4cqw;color:var(--paper);font-variant-numeric:tabular-nums;mix-blend-mode:difference}
-.timer .lim{position:absolute;right:2.4cqw;font-family:var(--f-mono);font-size:2.4cqw;color:var(--paper);mix-blend-mode:difference}
-.foot{display:grid;grid-template-columns:1fr auto;align-items:end;gap:3cqw;margin-top:4cqw}
-.tag{font-family:var(--f-ja);font-size:5.4cqw;line-height:1.25;margin:0}
-.store{display:grid;justify-items:end;gap:.8cqw;color:var(--ink);text-decoration:none;text-align:right;font-family:var(--f-ja);font-size:3.6cqw;line-height:1.2}
-.store small{font-family:var(--f-mono);font-size:2.3cqw;letter-spacing:.08em;border:.3cqw solid var(--ink);padding:1cqw 1.8cqw}
-.store:hover small,.store:focus-visible small{background:var(--ink);color:var(--ground)}
-.verdict{
-  position:absolute;left:50%;top:52%;transform:translate(-50%,-50%) rotate(-8deg) scale(.6);opacity:0;pointer-events:none;
-  border:1.2cqw solid currentColor;padding:2cqw 5cqw 2.6cqw;text-align:center;
-  font-family:var(--f-ja);font-size:13cqw;line-height:1;color:var(--ink);background:color-mix(in srgb, var(--ground) 70%, transparent);
-  transition:transform .35s cubic-bezier(.2,1.6,.4,1), opacity .2s ease;
-}
-.verdict small{display:block;font-size:3cqw;margin-top:1.6cqw;font-family:var(--f-ja)}
-.verdict.show{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
-.verdict.miss{color:var(--hot)}
-.flash{position:absolute;inset:0;background:var(--paper);opacity:0;pointer-events:none}
-
-.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:min(100%,620px)}
-.controls button{
-  font-family:var(--f-ja);font-size:15px;color:var(--paper);background:transparent;cursor:pointer;
-  border:2px solid color-mix(in srgb, var(--paper) 55%, transparent);padding:10px 18px;display:inline-flex;align-items:center;gap:8px;
-}
-.controls button.primary{background:var(--signal);color:var(--wall);border-color:var(--signal)}
-.controls button:hover:not(:disabled){border-color:var(--paper)}
-.controls button:disabled{opacity:.4;cursor:default}
-.controls button:focus-visible,.store:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
-.hint{font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;color:color-mix(in srgb, var(--paper) 65%, transparent);margin:0;text-align:center;max-width:620px}
+.secs{position:absolute;right:1.5cqw;top:50%;transform:translateY(-50%);font-family:var(--f-hud);font-size:2.4cqw;color:var(--white);text-shadow:0 0 1cqw #000}
+.status{display:flex;justify-content:space-between;align-items:center;margin-top:2.4cqw;font-family:var(--f-hud);font-size:1.9cqw;color:var(--dim)}
+.mic{display:flex;align-items:center;gap:1.4cqw}
+.mic i{width:2cqw;height:2cqw;border-radius:50%;background:var(--dim);display:block}
+.mic.on{color:var(--hot)}
+.mic.on i{background:var(--hot);animation:pulse .8s steps(2) infinite}
+/* pops and stamps */
+.pop{position:absolute;left:50%;top:50%;z-index:20;pointer-events:none;font-family:var(--f-big);white-space:nowrap;transform:translate(-50%,-50%)}
+.verdict{position:absolute;left:50%;top:50%;z-index:21;transform:translate(-50%,-50%) scale(.4);opacity:0;pointer-events:none;text-align:center;font-family:var(--f-big);font-size:15cqw;line-height:1;color:var(--yellow);text-shadow:0 0 4cqw rgba(255,212,59,.8),.8cqw .8cqw 0 #000;transition:transform .3s cubic-bezier(.2,1.8,.4,1),opacity .15s}
+.verdict small{display:block;font-family:var(--f-ja);font-size:3.6cqw;margin-top:2cqw;color:var(--white);text-shadow:0 0 1cqw #000}
+.verdict.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.verdict.ok{color:var(--cyan);text-shadow:0 0 4cqw rgba(63,224,255,.8),.8cqw .8cqw 0 #000}
+.verdict.miss{color:var(--hot);text-shadow:0 0 4cqw rgba(255,79,94,.8),.8cqw .8cqw 0 #000}
+.flash{position:absolute;inset:0;background:var(--white);opacity:0;pointer-events:none;z-index:25}
+/* overlays */
+.overlay{position:absolute;inset:0;z-index:28;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.4cqw;text-align:center;padding:6cqw;background:rgba(10,8,26,.82)}
+.logo{font-family:var(--f-big);font-size:11.5cqw;line-height:.95;margin:0;color:var(--white);text-shadow:.9cqw .9cqw 0 var(--hot)}
+.logo span{display:block;color:var(--yellow);font-size:17cqw;text-shadow:.9cqw .9cqw 0 var(--hot),0 0 5cqw rgba(255,212,59,.5)}
+.sub{font-size:4cqw;margin:0}
+.blink{font-family:var(--f-hud);font-size:2.8cqw;color:var(--cyan);animation:pulse 1s steps(2) infinite}
+.btns{display:flex;flex-direction:column;gap:2.2cqw;width:min(100%,62cqw)}
+.btn{font-family:var(--f-ja);font-size:4cqw;padding:2.4cqw 3cqw;cursor:pointer;color:var(--void);background:var(--yellow);border:none;box-shadow:0 1.2cqw 0 #B8860B;display:flex;align-items:center;justify-content:center;gap:2cqw}
+.btn:active{transform:translateY(1cqw);box-shadow:0 .2cqw 0 #B8860B}
+.btn.alt{background:var(--cyan);box-shadow:0 1.2cqw 0 #1C8FA8}
+.btn.ghosty{background:transparent;color:var(--white);border:.4cqw solid var(--dim);box-shadow:none;font-size:3.2cqw}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible,.mute:focus-visible,.link:focus-visible{outline:.6cqw solid var(--white);outline-offset:.8cqw}
+.hiline{font-family:var(--f-hud);font-size:2.6cqw;color:var(--hot)}
+.weak{display:flex;flex-wrap:wrap;gap:1.4cqw;justify-content:center;max-width:100%}
+.weak span{font-family:var(--f-hud);font-size:2cqw;border:.3cqw solid var(--hot);color:var(--hot);padding:1cqw 1.4cqw}
+.weak-h{font-size:3cqw;margin:0;color:var(--white)}
+.note{font-size:2.8cqw;color:var(--dim);margin:0;line-height:1.5}
+.link{color:var(--cyan);font-size:2.8cqw}
+.big-score{font-family:var(--f-hud);font-size:6cqw;color:var(--yellow)}
+.record{font-family:var(--f-hud);font-size:2.6cqw;color:var(--hot);animation:pulse .6s steps(2) infinite}
 #kbd{position:absolute;left:-9999px;top:0;width:1px;height:1px;opacity:0}
-@media (prefers-reduced-motion: reduce){ .verdict{transition:none} .ch{transition:none} }
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){ .blink,.combo.big,.mic.on i,.tag.gen,.record{animation:none} .verdict{transition:none} }
 </style>
 </head>
 <body>
-
-<main class="poster" id="poster" aria-label="センテンスシャウトの動くポスター">
-  <header class="top"><b>Sentence Shout</b><span id="count">01 / 05</span></header>
-  <div class="lead"><span>日本語を見て、英語で言え。</span><span id="scene">TRAVEL</span></div>
+<main class="screen" id="screen" aria-label="センテンスシャウト アーケード">
+  <div class="hud">
+    <div class="row"><span class="lbl">SCORE</span><span class="num" id="score">000000</span><span class="lbl hi">HI</span><span class="num" id="hi">000000</span></div>
+    <div class="row"><span class="lv" id="lv">LV.1</span><span class="lives" id="lives" aria-label="ライフ"></span><span class="combo" id="combo"></span><button class="mute" id="mute" aria-pressed="false" aria-label="効果音を消す">SND</button></div>
+  </div>
+  <div class="tag" id="tag">TRAVEL</div>
   <h1 class="prompt" id="prompt">駅はどこですか？</h1>
   <div class="field" id="field"><div class="ghost" id="ghost" aria-hidden="true"></div></div>
   <div>
-    <div class="heard" id="heard" aria-live="polite"><i>HEARD</i>—</div>
-    <div class="timer" id="timer"><div class="bar" id="bar"></div><span class="secs" id="secs">5.0</span><span class="lim">LIMIT 5 SEC</span></div>
+    <div class="heard" id="heard" aria-live="polite"><b>HEARD</b>-</div>
+    <div class="timer" id="timer"><div class="bar" id="bar"></div><span class="secs" id="secs">5.0</span></div>
   </div>
-  <footer class="foot">
-    <p class="tag">読めても、<br>言えなきゃ、<br>伝わらない。</p>
-    <a class="store" href="https://apps.apple.com/ca/app/%E3%82%BB%E3%83%B3%E3%83%86%E3%83%B3%E3%82%B9%E3%82%B7%E3%83%A3%E3%82%A6%E3%83%88/id6809872468" target="_blank" rel="noopener">センテンス<br>シャウト<small>FREE ON APP STORE</small></a>
-  </footer>
+  <div class="status"><span class="mic" id="mic"><i></i><span id="micText">MIC OFF</span></span><span id="modeText">ESC: QUIT</span></div>
+
   <div class="verdict" id="verdict" role="status"></div>
   <div class="flash" id="flash"></div>
-</main>
 
-<div class="controls">
-  <button id="btnVoice" class="primary" disabled>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-    <span id="voiceLabel">声で挑戦(準備中)</span>
-  </button>
-  <button id="btnKey">キーボードで挑戦</button>
-  <button id="btnDemo">デモを見る</button>
-</div>
-<p class="hint" id="hint">日本語のお題を、5秒以内に英語で言うと文字が集まります。</p>
+  <section class="overlay" id="title">
+    <h2 class="logo">SENTENCE<span>SHOUT!</span></h2>
+    <p class="sub">日本語を見て、英語で叫べ。</p>
+    <div class="hiline" id="titleHi">HI-SCORE 000000</div>
+    <div class="blink">PRESS START</div>
+    <div class="btns">
+      <button class="btn" id="startVoice">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+        <span id="voiceLabel">声でスタート</span>
+      </button>
+      <button class="btn alt" id="startKey">キーボードでスタート</button>
+    </div>
+    <div id="titleWeak"></div>
+    <p class="note">元になったアプリ：<a class="link" href="https://apps.apple.com/ca/app/%E3%82%BB%E3%83%B3%E3%83%86%E3%83%B3%E3%82%B9%E3%82%B7%E3%83%A3%E3%82%A6%E3%83%88/id6809872468" target="_blank" rel="noopener">センテンスシャウト（App Store）</a></p>
+  </section>
+
+  <section class="overlay" id="over" hidden>
+    <h2 class="logo">GAME<span>OVER</span></h2>
+    <div class="big-score" id="overScore">000000</div>
+    <div class="record" id="overRecord" hidden>NEW RECORD!</div>
+    <div id="overWeak"></div>
+    <div class="btns">
+      <button class="btn" id="againVoice">声でもう一度</button>
+      <button class="btn alt" id="againKey">キーボードでもう一度</button>
+      <button class="btn ghosty" id="copyLog">言い間違いの記録をコピー</button>
+      <button class="btn ghosty" id="toTitle">タイトルへ</button>
+    </div>
+    <p class="note" id="copyNote">記録をClaudeに渡すと、言い間違いから新しい問題が作られます。</p>
+  </section>
+</main>
 <input id="kbd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="英語で入力">
 
 <script>
-const PROMPTS = [
-  {ja:"駅はどこですか？",            en:"Where is the station?",               scene:"TRAVEL / 旅行"},
-  {ja:"もう一度言ってもらえますか？", en:"Could you say that again?",           scene:"DAILY / 日常"},
-  {ja:"会議を明日に変更できますか？", en:"Can we move the meeting to tomorrow?", scene:"BUSINESS / ビジネス"},
-  {ja:"これを試着してもいいですか？", en:"Can I try this on?",                  scene:"TRAVEL / 旅行"},
-  {ja:"遅れてすみません。",          en:"Sorry I'm late.",                     scene:"DAILY / 日常"},
+/* ---------- questions ---------- */
+let QUESTIONS = [
+  {ja:"駅はどこですか？", en:"Where is the station?", scene:"TRAVEL", gen:1},
+  {ja:"もう一度言ってもらえますか？", en:"Could you say that again?", scene:"DAILY", gen:1},
+  {ja:"会議を明日に変更できますか？", en:"Can we move the meeting to tomorrow?", scene:"BUSINESS", gen:1},
+  {ja:"これを試着してもいいですか？", en:"Can I try this on?", scene:"TRAVEL", gen:1},
+  {ja:"遅れてすみません。", en:"Sorry I'm late.", scene:"DAILY", gen:1},
 ];
-const LIMIT = 5000;
-const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let GENERATION = 1;
+fetch("questions.json", {cache:"no-store"}).then(r => r.ok ? r.json() : null).then(d => {
+  if (d && Array.isArray(d.questions) && d.questions.length){ QUESTIONS = d.questions; GENERATION = d.generation || 1; }
+}).catch(() => {});
+
+/* ---------- storage ---------- */
+const KEY = "sentence-shout-arcade-v1";
+let store = {hi:0, plays:0, log:[]};
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) store = Object.assign(store, s); } catch (e) {}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+
+/* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
-const poster = $("poster"), field = $("field"), ghost = $("ghost");
-
-let idx = 0, letters = [], words = [], fs = 40;
-let state = "idle";          // idle | arming | run | judging
-let mode = null;             // voice | key | demo
-let finalHeard = "", t0 = 0, shake = 0;
-let dict = null, idleTimer = 0, demoTimers = [], nextTimer = 0;
-
-const pad = n => String(n).padStart(2, "0");
+const screen = $("screen"), field = $("field"), ghost = $("ghost");
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const norm = s => s.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
 const isAlnum = c => /[A-Za-z0-9]/.test(c);
-
+const pad6 = n => String(Math.max(0, Math.round(n))).padStart(6, "0");
 function lev(a, b){
   const d = Array.from({length:a.length+1}, (_, i) => [i]);
   for (let j = 1; j <= b.length; j++) d[0][j] = j;
@@ -164,310 +204,413 @@ function lev(a, b){
 }
 const close = (a, b) => a === b || (b.length > 3 && lev(a, b) <= 1);
 
+/* ---------- sound ---------- */
+let ac = null, muted = false;
+function audioOn(){
+  try { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) {}
+}
+function tone(f, dur, type = "square", vol = .06, when = 0, slide = 0){
+  if (!ac || muted || mode === "demo") return;
+  const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + dur + .02);
+}
+const SFX = {
+  lock(n){ tone(520 * Math.pow(2, Math.min(n, 18) / 12), .07, "square", .05); },
+  good(){ [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .12, "square", .06, i * .06)); },
+  ok(){ tone(660, .1); tone(880, .16, "square", .06, .1); },
+  miss(){ tone(220, .45, "sawtooth", .08, 0, .35); },
+  tick(){ tone(1400, .03, "square", .035); },
+  ready(){ tone(440, .08, "square", .05); },
+  go(){ tone(880, .14, "square", .06); },
+  level(){ [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, .1, "triangle", .08, i * .08)); },
+  over(){ [523, 415, 330, 262].forEach((f, i) => tone(f, .25, "square", .06, i * .22)); },
+};
+
+/* ---------- game state ---------- */
+let screenMode = "title";     // title | play | over
+let mode = "demo";            // voice | key | demo
+let round = "idle";           // idle | ready | run | judging
+let q = null, words = [], letters = [], fs = 40;
+let score = 0, shownScore = 0, lives = 3, combo = 0, goods = 0, level = 1, limit = 6500;
+let t0 = 0, shake = 0, roundId = 0, lastTick = 0, deck = [], gameMisses = [];
+
+function limitFor(lv){ return Math.max(3000, 6500 - (lv - 1) * 500); }
+
+function drawLives(){
+  const heart = on => `<svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path fill="${on ? "var(--hot)" : "var(--dim)"}" d="M1 0h2v1h1V0h2v1h1v2H6v1H5v1H4v1H3V5H2V4H1V3H0V1h1z"/></svg>`;
+  $("lives").innerHTML = [0, 1, 2].map(i => heart(i < lives)).join("");
+  $("lives").setAttribute("aria-label", "ライフ " + lives);
+}
+function drawHud(){
+  $("lv").textContent = "LV." + level;
+  $("hi").textContent = pad6(Math.max(store.hi, score));
+  $("combo").textContent = combo >= 2 ? "COMBO x" + combo : "";
+  $("combo").classList.toggle("big", combo >= 5);
+  drawLives();
+}
+
+/* ---------- question deck ---------- */
+function nextQuestion(){
+  if (!deck.length){
+    // questions generated from mistakes appear twice as often
+    deck = QUESTIONS.flatMap(x => (x.gen || 1) > 1 ? [x, x] : [x]);
+    for (let i = deck.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    if (q && deck[0] && deck[0].en === q.en) deck.push(deck.shift());
+  }
+  return deck.shift();
+}
+
 /* ---------- build one prompt ---------- */
-function build(){
-  const p = PROMPTS[idx];
-  $("prompt").textContent = p.ja;
-  $("scene").textContent = p.scene;
-  $("count").textContent = pad(idx+1) + " / " + pad(PROMPTS.length);
+function build(question){
+  q = question;
+  $("prompt").textContent = q.ja;
+  const tag = $("tag");
+  if ((q.gen || 1) > 1){
+    tag.className = "tag gen";
+    tag.innerHTML = "";
+    tag.append("GEN." + q.gen + " ");
+    const s = document.createElement("small"); s.textContent = "言い間違いから生成" + (q.from ? "：" + q.from : ""); tag.append(s);
+  } else { tag.className = "tag"; tag.textContent = (q.scene || "DAILY"); }
   field.querySelectorAll(".ch").forEach(e => e.remove());
   ghost.textContent = "";
   letters = []; words = [];
-  p.en.split(" ").forEach((w, wi) => {
+  q.en.split(" ").filter(Boolean).forEach((w, wi) => {
     const gw = document.createElement("span"); gw.className = "gw";
     const wl = [];
     [...w].forEach(c => {
       const g = document.createElement("span"); g.textContent = c; gw.appendChild(g);
       const el = document.createElement("span"); el.className = "ch"; el.textContent = c; el.setAttribute("aria-hidden", "true");
       field.appendChild(el);
-      const L = {el, g, c, word:wi, alnum:isAlnum(c), x:0, y:0, r:0, vx:0, vy:0, vr:0,
-                 tx:0, ty:0, sx:0, sy:0, sr:0, phase:Math.random()*6.283, mode:"float"};
+      const L = {el, g, alnum:isAlnum(c), x:0, y:0, r:0, vx:0, vy:0, vr:0, tx:0, ty:0, sx:0, sy:0, sr:0, phase:Math.random()*6.283, mode:"float"};
       letters.push(L); wl.push(L);
     });
     ghost.appendChild(gw);
-    words.push({text:norm(w).join(""), letters:wl, done:false, shown:0});
+    words.push({raw:w, text:norm(w).join(""), letters:wl, done:false});
   });
-  layout();
-  scatter(true);
+  layout(); scatter(true);
   setTimer(1);
-  $("heard").innerHTML = "<i>HEARD</i>—";
+  $("heard").innerHTML = "<b>HEARD</b>-";
 }
-
 function layout(){
   const W = field.clientWidth, H = field.clientHeight;
   if (!W || !H) return;
-  fs = W * 0.19;
+  fs = W * 0.16;
   ghost.style.fontSize = fs + "px";
-  while (fs > 10 && (ghost.scrollHeight > H * 0.95 || ghost.scrollWidth > W + 1)) { fs *= 0.93; ghost.style.fontSize = fs + "px"; }
+  while (fs > 10 && (ghost.scrollHeight > H * 0.95 || ghost.scrollWidth > W + 1)){ fs *= 0.93; ghost.style.fontSize = fs + "px"; }
   field.style.setProperty("--fs", fs + "px");
   const fr = field.getBoundingClientRect();
   letters.forEach(L => { const r = L.g.getBoundingClientRect(); L.tx = r.left - fr.left; L.ty = r.top - fr.top; });
 }
-
 function scatter(jump){
   const W = field.clientWidth, H = field.clientHeight;
   letters.forEach(L => {
-    L.sx = Math.random() * Math.max(10, W - fs * 0.6);
-    L.sy = Math.random() * Math.max(10, H - fs * 0.9);
-    L.sr = (Math.random() - .5) * 110;
-    L.mode = "float";
-    L.el.classList.remove("on", "answer");
+    L.sx = Math.random() * Math.max(10, W - fs * .8); L.sy = Math.random() * Math.max(10, H - fs);
+    L.sr = (Math.random() - .5) * 120; L.mode = "float"; L.el.classList.remove("on", "answer");
     if (jump){ L.x = L.sx; L.y = L.sy; L.r = L.sr; }
   });
 }
 
-/* ---------- motion ---------- */
+/* ---------- loop ---------- */
 function tick(now){
   const H = field.clientHeight, t = now / 1000;
   for (const L of letters){
     if (L.mode === "fall"){
-      L.vy += 0.9; L.y += L.vy; L.r += L.vr; L.x += L.vx;
-      const floor = H - fs * 0.85;
-      if (L.y > floor){ L.y = floor; L.vy *= -0.32; L.vx *= 0.6; L.vr *= 0.5; }
+      L.vy += .9; L.y += L.vy; L.r += L.vr; L.x += L.vx;
+      const floor = H - fs * .9;
+      if (L.y > floor){ L.y = floor; L.vy *= -.3; L.vx *= .6; L.vr *= .5; }
     } else {
       let gx, gy, gr, k, damp;
-      if (L.mode === "lock"){ gx = L.tx; gy = L.ty; gr = 0; k = 0.16; damp = 0.68; }
-      else { gx = L.sx + Math.sin(t*.6 + L.phase) * 9; gy = L.sy + Math.cos(t*.5 + L.phase) * 9; gr = L.sr + Math.sin(t*.4 + L.phase) * 7; k = 0.02; damp = 0.86; }
+      if (L.mode === "lock"){ gx = L.tx; gy = L.ty; gr = 0; k = .18; damp = .66; }
+      else { gx = L.sx + Math.sin(t*.7 + L.phase) * 10; gy = L.sy + Math.cos(t*.6 + L.phase) * 10; gr = L.sr + Math.sin(t*.5 + L.phase) * 8; k = .02; damp = .86; }
       if (REDUCE){ L.x = gx; L.y = gy; L.r = gr; }
-      else {
-        L.vx = (L.vx + (gx - L.x) * k) * damp; L.vy = (L.vy + (gy - L.y) * k) * damp; L.vr = (L.vr + (gr - L.r) * k) * damp;
-        L.x += L.vx; L.y += L.vy; L.r += L.vr;
-      }
+      else { L.vx = (L.vx + (gx - L.x) * k) * damp; L.vy = (L.vy + (gy - L.y) * k) * damp; L.vr = (L.vr + (gr - L.r) * k) * damp; L.x += L.vx; L.y += L.vy; L.r += L.vr; }
     }
     L.el.style.transform = `translate(${L.x.toFixed(1)}px,${L.y.toFixed(1)}px) rotate(${L.r.toFixed(1)}deg)`;
   }
-  if (shake > 0.2 && !REDUCE){
-    poster.style.transform = `translate(${(Math.random()-.5)*shake}px,${(Math.random()-.5)*shake}px)`;
-    shake *= 0.86;
-  } else if (poster.style.transform){ poster.style.transform = ""; shake = 0; }
+  if (shake > .3 && !REDUCE){ screen.style.transform = `translate(${(Math.random()-.5)*shake}px,${(Math.random()-.5)*shake}px)`; shake *= .85; }
+  else if (screen.style.transform){ screen.style.transform = ""; shake = 0; }
 
-  if (state === "run"){
-    const left = Math.max(0, 1 - (now - t0) / LIMIT);
+  if (shownScore !== score){ shownScore += Math.ceil((score - shownScore) * .2); if (Math.abs(score - shownScore) < 2) shownScore = score; $("score").textContent = pad6(shownScore); }
+
+  if (round === "run"){
+    const left = Math.max(0, 1 - (now - t0) / limit);
     setTimer(left);
+    const secLeft = Math.ceil(left * limit / 1000);
+    if (secLeft <= 3 && secLeft !== lastTick && left > 0){ lastTick = secLeft; SFX.tick(); }
     if (left === 0) timeUp();
   }
   requestAnimationFrame(tick);
 }
-
 function setTimer(f){
   $("bar").style.transform = `scaleX(${f})`;
-  $("secs").textContent = (f * LIMIT / 1000).toFixed(1);
-  $("timer").classList.toggle("late", f < 0.3 && state === "run");
+  $("secs").textContent = (f * limit / 1000).toFixed(1);
+  $("timer").classList.toggle("late", f < .3 && round === "run");
 }
 
-/* ---------- matching what was said ---------- */
+/* ---------- matching ---------- */
 function apply(text){
+  if (round !== "run" && round !== "judging") return;
   const spoken = norm(text);
-  let si = 0, lastMatched = -1;
+  let si = 0, newly = 0;
   words.forEach((w, wi) => {
-    if (w.done){                      // keep locks, but advance the cursor past it
-      for (let j = si; j < spoken.length; j++) if (close(spoken[j], w.text)){ si = j + 1; break; }
-      lastMatched = wi; return;
-    }
     for (let j = si; j < spoken.length; j++){
-      if (close(spoken[j], w.text)){ si = j + 1; lockWord(wi, Infinity); lastMatched = wi; return; }
+      if (close(spoken[j], w.text)){ si = j + 1; if (!w.done) newly += lockWord(wi, Infinity); return; }
     }
   });
-  // the word being spoken right now: lock its first letters as they arrive
-  const next = words.findIndex(w => !w.done);
-  const tail = spoken[spoken.length - 1];
-  if (next >= 0 && tail && si <= spoken.length - 1 && words[next].text.startsWith(tail)) lockWord(next, tail.length);
-  const heard = spoken.join(" ");
-  $("heard").innerHTML = "<i>HEARD</i>";
-  $("heard").append(heard || "…");
+  const next = words.findIndex(w => !w.done), tail = spoken[spoken.length - 1];
+  if (next >= 0 && tail && si <= spoken.length - 1 && words[next].text.startsWith(tail)) newly += lockWord(next, tail.length);
+  if (newly){
+    SFX.lock(letters.filter(L => L.mode === "lock").length);
+    if (mode !== "demo"){ score += newly * 10; }
+  }
+  $("heard").innerHTML = "<b>HEARD</b>"; $("heard").append(spoken.join(" ") || "...");
   if (words.every(w => w.done)) finish("good");
 }
-
 function lockWord(wi, n){
-  const w = words[wi];
-  let count = 0;
-  for (const L of w.letters){
-    if (L.alnum){ if (count < n){ lock(L); } count++; }
-  }
-  const alnumCount = w.letters.filter(L => L.alnum).length;
-  if (n >= alnumCount && !w.done){
-    w.done = true;
-    w.letters.forEach(lock);
-    shake += 4 + alnumCount * 1.6;
-  }
+  const w = words[wi]; let count = 0, newly = 0;
+  for (const L of w.letters){ if (L.alnum){ if (count < n && L.mode !== "lock"){ lock(L); newly++; } count++; } }
+  const total = w.letters.filter(L => L.alnum).length;
+  if (n >= total && !w.done){ w.done = true; w.letters.forEach(lock); shake += 3 + total * 1.4; }
+  return newly;
 }
 function lock(L){
   if (L.mode === "lock") return;
   L.mode = "lock"; L.el.classList.add("on");
-  if (!REDUCE){ L.vy -= 6 + Math.random() * 6; L.vr += (Math.random() - .5) * 30; }
+  if (!REDUCE){ L.vy -= 6 + Math.random() * 6; L.vr += (Math.random() - .5) * 40; }
 }
 
 /* ---------- rounds ---------- */
-function clearAll(){
-  demoTimers.forEach(clearTimeout); demoTimers = [];
-  clearTimeout(idleTimer); clearTimeout(nextTimer);
-}
-function begin(m){
-  clearAll();
-  if (state !== "idle") { hideVerdict(); }
-  mode = m; finalHeard = "";
-  build();
+function startRound(){
+  const id = ++roundId;
   hideVerdict();
-  state = (m === "voice") ? "arming" : "run";
-  t0 = performance.now();
-  $("hint").textContent =
-    m === "voice" ? "マイクの準備ができたら、カウントが始まります。英語で言ってください。" :
-    m === "key"   ? "英語を入力してください。正しい単語から文字が集まります。" :
-                    "デモ再生中。ボタンを押すと自分で挑戦できます。";
+  build(nextQuestion());
+  round = "ready"; lastTick = 0;
+  if (mode === "voice") restartListening();
+  if (mode === "key"){ const k = $("kbd"); k.value = ""; k.focus({preventScroll:true}); }
+  if (mode !== "demo"){ pop("READY?", "var(--white)", 8); SFX.ready(); }
+  setTimeout(() => {
+    if (id !== roundId) return;
+    round = "run"; t0 = performance.now();
+    if (mode !== "demo"){ pop("SHOUT!", "var(--yellow)", 12); SFX.go(); }
+    if (mode === "demo") demoSpeak(id);
+  }, mode === "demo" ? 500 : 950);
 }
-
 function timeUp(){
-  if (state !== "run") return;
-  state = "judging";
-  const wait = (mode === "voice" && dict) ? dict.stop().catch(() => {}) : Promise.resolve();
-  Promise.race([wait, new Promise(r => setTimeout(r, 1200))]).then(() => {
-    if (state !== "judging") return;
+  if (round !== "run") return;
+  round = "judging";
+  const id = roundId;
+  setTimeout(() => {               // give the recogniser a moment to deliver the last words
+    if (id !== roundId || round !== "judging") return;
     const done = words.filter(w => w.done).length / words.length;
-    finish(done >= 0.6 ? "ok" : "miss");
-  });
+    finish(done >= .6 ? "ok" : "miss");
+  }, mode === "voice" ? 700 : 50);
 }
-
 function finish(kind){
-  if (state !== "run" && state !== "judging") return;
-  state = "idle";
-  if (mode === "voice" && dict) dict.stop().catch(() => {});
-  $("kbd").blur(); $("kbd").value = "";
-  setTimer(kind === "good" ? Math.max(0, 1 - (performance.now() - t0) / LIMIT) : 0);
+  if (round !== "run" && round !== "judging") return;
+  const id = roundId;
+  const left = Math.max(0, 1 - (performance.now() - t0) / limit);
+  round = "idle";
+  setTimer(kind === "good" ? left : 0);
   $("timer").classList.remove("late");
-  const v = $("verdict");
-  v.className = "verdict";
-  if (kind === "good"){
-    v.innerHTML = "GOOD<small>言えた。もう、使える英語。</small>";
-    flash(); shake += 26;
-  } else if (kind === "ok"){
-    v.innerHTML = "伝わる<small>あと少しで完璧。</small>";
-    dropRest(); shake += 10;
-  } else {
-    v.innerHTML = "×<small>黙っていたら、言葉にならない。</small>";
-    v.classList.add("miss"); dropRest(); shake += 14;
+  const v = $("verdict"); v.className = "verdict";
+  const said = $("heard").textContent.replace(/^HEARD/, "").trim();
+
+  if (mode !== "demo"){
+    if (kind !== "good") recordMiss(said);
+    if (kind === "good"){
+      combo++; goods++;
+      const mult = 1 + Math.min(combo - 1, 8) * .25;
+      const gain = Math.round((words.length * 100 + left * limit / 10) * mult * ((q.gen || 1) > 1 ? 1.5 : 1));
+      score += gain;
+      pop("+" + gain.toLocaleString(), "var(--yellow)", 7, -14);
+      if (combo >= 2) pop("COMBO x" + combo + "!", "var(--cyan)", 6, 14);
+      const newLevel = 1 + Math.floor(goods / 4);
+      if (newLevel > level){ level = newLevel; limit = limitFor(level); setTimeout(() => { if (id === roundId){ pop("LEVEL UP!", "var(--hot)", 10, 26); SFX.level(); } }, 500); }
+    } else if (kind === "ok"){
+      combo = 0; score += words.filter(w => w.done).length * 50;
+    } else {
+      combo = 0; lives--;
+    }
+    drawHud();
   }
+  if (kind === "good"){ v.innerHTML = "GOOD!<small>言えた！</small>"; flash(); shake += 24; SFX.good(); }
+  else if (kind === "ok"){ v.innerHTML = "OK<small>伝わる。あと少しで完璧。</small>"; v.classList.add("ok"); dropRest(); shake += 10; SFX.ok(); }
+  else { v.innerHTML = "MISS<small>" + (mode !== "demo" ? "ライフ -1" : "黙っていたら、言葉にならない。") + "</small>"; v.classList.add("miss"); dropRest(); shake += 18; SFX.miss(); }
   requestAnimationFrame(() => v.classList.add("show"));
+
+  const after = () => {
+    if (id !== roundId) return;
+    if (screenMode === "play" && lives <= 0) return gameOver();
+    if (screenMode === "play" || (screenMode === "title" && mode === "demo")) startRound();
+  };
   if (kind !== "good"){
-    nextTimer = setTimeout(() => {          // show the model answer, like the app does
+    setTimeout(() => {
+      if (id !== roundId) return;
+      hideVerdict();
       letters.forEach(L => { if (L.mode !== "lock"){ L.mode = "lock"; L.vy = 0; L.el.classList.add("answer"); } });
-      nextTimer = setTimeout(advance, 2400);
-    }, 1500);
-  } else {
-    nextTimer = setTimeout(advance, 2600);
-  }
+      setTimeout(after, 1600);
+    }, 1300);
+  } else setTimeout(after, 1500);
 }
-
+function recordMiss(said){
+  const missed = words.filter(w => !w.done).map(w => w.raw.replace(/[^A-Za-z0-9']/g, ""));
+  const entry = {ja:q.ja, en:q.en, said:said === "..." || said === "-" ? "" : said, missed, gen:q.gen || 1, at:new Date().toISOString()};
+  store.log.push(entry); if (store.log.length > 300) store.log = store.log.slice(-300);
+  gameMisses.push(entry); save();
+}
 function dropRest(){
-  letters.forEach(L => {
-    if (L.mode !== "lock"){ L.mode = "fall"; L.vy = -2 - Math.random() * 4; L.vx = (Math.random() - .5) * 4; L.vr = (Math.random() - .5) * 14; L.el.style.opacity = ""; }
-  });
+  letters.forEach(L => { if (L.mode !== "lock"){ L.mode = "fall"; L.vy = -2 - Math.random() * 4; L.vx = (Math.random() - .5) * 4; L.vr = (Math.random() - .5) * 14; } });
 }
-function flash(){
-  if (REDUCE) return;
-  $("flash").animate([{opacity:.55},{opacity:0}], {duration:420, easing:"ease-out"});
-}
+function flash(){ if (!REDUCE) $("flash").animate([{opacity:.5},{opacity:0}], {duration:380, easing:"ease-out"}); }
 function hideVerdict(){ $("verdict").classList.remove("show"); }
-
-function advance(){
-  hideVerdict();
-  idx = (idx + 1) % PROMPTS.length;
-  build();
-  $("hint").textContent = "日本語のお題を、5秒以内に英語で言うと文字が集まります。";
-  scheduleIdle();
+function pop(text, color, size, dy = 0){
+  const el = document.createElement("div");
+  el.className = "pop"; el.textContent = text; el.style.color = color; el.style.fontSize = size + "cqw";
+  el.style.textShadow = `0 0 3cqw ${color}, .6cqw .6cqw 0 #000`;
+  screen.appendChild(el);
+  const y = dy + "cqw";
+  el.animate(REDUCE ? [{opacity:1},{opacity:0}] : [
+    {transform:`translate(-50%, calc(-50% + ${y})) scale(.4)`, opacity:0},
+    {transform:`translate(-50%, calc(-50% + ${y})) scale(1.15)`, opacity:1, offset:.2},
+    {transform:`translate(-50%, calc(-50% + ${y})) scale(1)`, opacity:1, offset:.7},
+    {transform:`translate(-50%, calc(-50% + ${y} - 8cqw)) scale(1)`, opacity:0}
+  ], {duration:900, easing:"ease-out"}).onfinish = () => el.remove();
 }
-function scheduleIdle(){
-  clearTimeout(idleTimer);
-  idleTimer = setTimeout(() => { if (state === "idle" && !document.hidden) runDemo(); }, 7000);
-}
 
-/* ---------- demo / attract mode ---------- */
-function runDemo(){
-  begin("demo");
-  const ws = PROMPTS[idx].en.split(" ");
-  // fumble some prompts so the poster also shows what silence looks like
-  const stopAt = (idx % 3 === 2) ? Math.ceil(ws.length / 3) : ws.length;
+/* ---------- demo (attract mode behind the title) ---------- */
+function demoSpeak(id){
+  const ws = q.en.split(" ");
+  const stopAt = Math.random() < .3 ? Math.ceil(ws.length / 3) : ws.length;
   let acc = "";
   ws.slice(0, stopAt).forEach((w, i) => {
-    const base = 700 + i * 520;
-    for (let k = 1; k <= w.length; k += 2){
-      demoTimers.push(setTimeout(() => { if (mode === "demo" && state === "run") apply(acc + " " + w.slice(0, k)); }, base + k * 40));
-    }
-    demoTimers.push(setTimeout(() => { acc += " " + w; if (mode === "demo" && state === "run") apply(acc); }, base + 440));
+    const base = 400 + i * 480;
+    for (let k = 1; k <= w.length; k += 2) setTimeout(() => { if (id === roundId) apply(acc + " " + w.slice(0, k)); }, base + k * 40);
+    setTimeout(() => { if (id === roundId){ acc += " " + w; apply(acc); } }, base + 400);
   });
 }
 
-/* ---------- inputs ---------- */
-$("btnDemo").addEventListener("click", runDemo);
+/* ---------- screens ---------- */
+function showTitle(){
+  screenMode = "title"; mode = "demo"; stopListening();
+  $("over").hidden = true; $("title").hidden = false;
+  $("titleHi").textContent = "HI-SCORE " + pad6(store.hi);
+  renderWeak($("titleWeak"), store.log.slice(-40), "最近言い間違えた単語");
+  score = 0; shownScore = 0; lives = 3; combo = 0; level = 1; limit = limitFor(1);
+  $("score").textContent = pad6(0); drawHud();
+  $("micText").textContent = "MIC OFF"; $("mic").classList.remove("on");
+  startRound();
+}
+function startGame(m){
+  audioOn();
+  screenMode = "play"; mode = m;
+  $("title").hidden = true; $("over").hidden = true;
+  score = 0; shownScore = 0; lives = 3; combo = 0; goods = 0; level = 1; limit = limitFor(1); gameMisses = []; deck = [];
+  $("score").textContent = pad6(0); drawHud();
+  $("modeText").textContent = (m === "voice" ? "VOICE" : "KEYBOARD") + " / ESC: QUIT";
+  store.plays++; save();
+  startRound();
+}
+function gameOver(){
+  screenMode = "over"; round = "idle"; roundId++; stopListening();
+  const record = score > store.hi;
+  if (record){ store.hi = score; save(); }
+  SFX.over();
+  $("overScore").textContent = pad6(score);
+  $("overRecord").hidden = !record;
+  renderWeak($("overWeak"), gameMisses, "今回言えなかった単語");
+  $("copyNote").textContent = "記録をClaudeに渡すと、言い間違いから新しい問題が作られます。";
+  $("over").hidden = false;
+  $("againVoice").disabled = !SR;
+  drawHud();
+}
+function renderWeak(box, log, heading){
+  box.textContent = "";
+  const counts = {};
+  log.forEach(e => (e.missed || []).forEach(w => { const k = w.toLowerCase(); if (k) counts[k] = (counts[k] || 0) + 1; }));
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  if (!top.length) return;
+  const h = document.createElement("p"); h.className = "weak-h"; h.textContent = heading; box.appendChild(h);
+  const wrap = document.createElement("div"); wrap.className = "weak";
+  top.forEach(([w, n]) => { const s = document.createElement("span"); s.textContent = w.toUpperCase() + " x" + n; wrap.appendChild(s); });
+  box.appendChild(wrap);
+}
 
-$("btnKey").addEventListener("click", () => {
-  begin("key");
-  const k = $("kbd"); k.value = ""; k.focus({preventScroll:true});
-});
-$("kbd").addEventListener("input", e => { if (mode === "key" && state === "run") apply(e.target.value); });
-poster.addEventListener("click", () => { if (mode === "key" && state === "run") $("kbd").focus({preventScroll:true}); });
-
-/* Browser speech recognition (Chrome, Edge, Safari) */
+/* ---------- voice (browser speech recognition) ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let rec = null, recEnded = null;
-dict = SR ? {
-  stop(){
-    if (!rec) return Promise.resolve();
-    const r = rec, done = recEnded;
-    try { r.stop(); } catch (e) {}
-    return done;
-  }
-} : null;
-
-$("btnVoice").addEventListener("click", () => {
-  if (!dict) return;
-  if (rec){ try { rec.abort(); } catch (e) {} }
-  const r = rec = new SR();
-  r.lang = "en-US"; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
-  recEnded = new Promise(res => { r.onend = () => { if (rec === r) rec = null; res(); }; });
-  r.onstart = () => {
-    if (mode === "voice" && state === "arming"){ state = "run"; t0 = performance.now(); $("hint").textContent = "どうぞ。英語で言ってください。"; }
-  };
+let rec = null, listening = false;
+function makeRec(){
+  const r = new SR();
+  r.lang = "en-US"; r.continuous = true; r.interimResults = true;
+  r.onstart = () => { $("mic").classList.add("on"); $("micText").textContent = "MIC ON"; };
   r.onresult = e => {
-    if (mode !== "voice" || (state !== "run" && state !== "judging")) return;
+    if (r !== rec || mode !== "voice") return;
     let text = "";
     for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript + " ";
     apply(text);
   };
   r.onerror = e => {
-    if (mode !== "voice" || e.error === "aborted") return;
-    if (e.error === "no-speech") return;
-    if (state === "arming" || state === "run"){ state = "idle"; setTimer(1); }
-    const msg = {
-      "not-allowed":        "マイクが許可されていません。ブラウザの設定で許可するか、キーボードかデモで試せます。",
-      "service-not-allowed":"この環境では声の入力が使えません。キーボードかデモで試せます。",
-      "audio-capture":      "マイクが見つかりません。キーボードかデモで試せます。",
-      "network":            "音声認識につながりませんでした。ネットワークを確認してもう一度どうぞ。",
-    }[e.error] || "声の入力を始められませんでした。キーボードかデモで試せます。";
-    $("hint").textContent = msg;
-    if (e.error === "not-allowed" || e.error === "service-not-allowed") disableVoice();
-    scheduleIdle();
+    if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture"){
+      listening = false;
+      $("micText").textContent = "MIC BLOCKED";
+      if (screenMode === "play" && mode === "voice"){ mode = "key"; $("modeText").textContent = "KEYBOARD / ESC: QUIT"; const k = $("kbd"); k.value = ""; k.focus({preventScroll:true}); pop("KEYBOARD MODE", "var(--cyan)", 6, 20); }
+    }
   };
-  begin("voice");
-  try { r.start(); } catch (e) { state = "idle"; $("hint").textContent = "声の入力を始められませんでした。"; }
+  r.onend = () => {
+    if (r !== rec) return;
+    rec = null; $("mic").classList.remove("on"); $("micText").textContent = "MIC OFF";
+    if (listening && screenMode === "play" && mode === "voice"){ try { rec = makeRec(); rec.start(); } catch (e) {} }
+  };
+  return r;
+}
+function restartListening(){
+  // a fresh session per question so the previous answer is not carried over
+  listening = true;
+  if (rec){ const old = rec; rec = null; try { old.abort(); } catch (e) {} }
+  try { rec = makeRec(); rec.start(); } catch (e) {}
+}
+function stopListening(){
+  listening = false;
+  if (rec){ const old = rec; rec = null; try { old.abort(); } catch (e) {} }
+}
+
+/* ---------- inputs ---------- */
+$("startVoice").addEventListener("click", () => startGame("voice"));
+$("startKey").addEventListener("click", () => startGame("key"));
+$("againVoice").addEventListener("click", () => startGame("voice"));
+$("againKey").addEventListener("click", () => startGame("key"));
+$("toTitle").addEventListener("click", showTitle);
+$("copyLog").addEventListener("click", () => {
+  const payload = JSON.stringify({app:"sentence-shout-arcade", generation:GENERATION, plays:store.plays, mistakes:store.log}, null, 1);
+  const done = () => { $("copyNote").textContent = "コピーしました（" + store.log.length + "件）。Claudeに貼り付けてください。"; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(payload).then(done, () => fallbackCopy(payload, done));
+  else fallbackCopy(payload, done);
 });
-function disableVoice(){ $("btnVoice").disabled = true; $("voiceLabel").textContent = "声で挑戦(このブラウザでは不可)"; }
-if (dict){ $("btnVoice").disabled = false; $("voiceLabel").textContent = "声で挑戦"; }
-else disableVoice();
+function fallbackCopy(text, done){
+  const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) { $("copyNote").textContent = "コピーできませんでした。"; }
+  ta.remove();
+}
+$("kbd").addEventListener("input", e => { if (mode === "key") apply(e.target.value); });
+screen.addEventListener("click", () => { if (screenMode === "play" && mode === "key") $("kbd").focus({preventScroll:true}); });
+$("mute").addEventListener("click", () => { muted = !muted; $("mute").setAttribute("aria-pressed", String(muted)); $("mute").setAttribute("aria-label", muted ? "効果音を出す" : "効果音を消す"); });
+addEventListener("keydown", e => { if (e.key === "Escape" && screenMode === "play"){ roundId++; round = "idle"; showTitle(); } });
+
+if (!SR){ $("startVoice").disabled = true; $("voiceLabel").textContent = "声はこのブラウザでは不可"; }
 
 let rz = 0;
 addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(() => {
-  const prev = letters.map(L => L.mode);
   layout();
   const W = field.clientWidth, H = field.clientHeight;
-  letters.forEach((L, i) => { if (prev[i] === "float"){ L.sx = Math.min(L.sx, W - fs*.6); L.sy = Math.min(L.sy, H - fs*.9); } });
+  letters.forEach(L => { if (L.mode === "float"){ L.sx = Math.min(L.sx, W - fs * .8); L.sy = Math.min(L.sy, H - fs); } });
 }); });
-document.addEventListener("visibilitychange", () => { if (!document.hidden && state === "idle") scheduleIdle(); });
 
-build();
+drawHud();
 requestAnimationFrame(tick);
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { layout(); scatter(true); });
-scheduleIdle();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { layout(); if (round !== "run") scatter(true); });
+showTitle();
 </script>
-
 </body>
 </html>
